@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<title>Smart Coal Control</title>
+<style>
+:root{--bg:#0b0d12;--card:#141821;--card2:#10141d;--line:#232937;--text:#e9edf5;--muted:#8a93a6;--orange:#ff7a1a;--green:#22c55e;--blue:#38bdf8;--red:#ef4444;--yellow:#facc15}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;max-width:480px;margin-inline:auto;min-height:100vh;padding-bottom:84px;padding-top:env(safe-area-inset-top)}
+.hide{display:none!important}
+header{display:flex;align-items:center;gap:10px;padding:14px 14px 8px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#ffb35c,#ff5a1a);display:grid;place-items:center;font-size:20px;flex:none}
+h1{font-size:15px;margin:0;letter-spacing:.5px}
+.sub{font-size:11px;color:var(--muted)}
+.badge{font-size:11px;color:var(--orange);border:1px solid var(--orange);border-radius:999px;padding:4px 8px;white-space:nowrap}
+.hd{margin-left:auto;display:flex;gap:12px;align-items:center}
+.bell{position:relative;font-size:18px;cursor:pointer;background:none;border:0;color:var(--text);padding:0}
+.bell b{position:absolute;top:-6px;right:-8px;background:var(--red);color:#fff;border-radius:999px;font-size:10px;padding:0 5px}
+.info{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);padding:0 14px 8px;gap:8px}
+.status{margin:0 14px 10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;font-size:12px;gap:8px}
+.ok{color:var(--green)}
+.card{margin:0 14px 12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.card h3{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:8px}
+.tag{font-size:10px;padding:2px 6px;border-radius:6px;background:#2a2112;color:var(--yellow)}
+.pill{font-size:11px;border:1px solid var(--green);color:var(--green);border-radius:8px;padding:3px 7px}
+.pill.off{border-color:var(--muted);color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.big{font-size:46px;font-weight:700;letter-spacing:-1px;font-family:ui-monospace,Menlo,monospace;line-height:1}
+.orange{color:var(--orange)}
+.muted{color:var(--muted);font-size:11px}
+.track{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0}
+.track i{display:block;height:100%;background:var(--orange);border-radius:6px;transition:width .6s}
+.track.blue i{background:var(--blue)}
+.ctrl{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.round{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#1b2030;color:var(--text);font-size:18px;cursor:pointer}
+.btn{font:inherit;font-size:12px;border:1px solid var(--line);padding:6px 10px;border-radius:8px;background:none;color:var(--text);cursor:pointer}
+.btn.on{border-color:var(--green);color:var(--green)}
+.btn.pri{background:var(--orange);border-color:var(--orange);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mode{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card2);color:var(--text);text-align:left;cursor:pointer;font:inherit}
+.mode.on{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
+.mode b{display:block;font-size:12px}
+.mode small{color:var(--muted);font-size:10px}
+.chart{width:100%;height:90px;display:block}
+.bars{display:flex;align-items:flex-end;gap:5px;height:110px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:var(--muted)}
+.bars b{width:70%;border-radius:4px 4px 0 0;background:var(--orange);min-height:3px}
+.bars b.blue{background:var(--blue)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px}
+.kpi small{color:var(--muted);font-size:10px}
+.kpi b{display:block;font-size:18px;margin-top:4px;font-family:ui-monospace,Menlo,monospace}
+.filter{display:flex;gap:6px;flex-wrap:wrap;margin:0 14px 10px}
+.filter button{font:inherit;font-size:12px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--muted);cursor:pointer}
+.filter button.on{border-color:var(--orange);color:var(--orange)}
+.alert{margin:0 14px 10px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}
+.alert.warn{border-color:#7a4a12}
+.alert.danger{border-color:#7f1d1d}
+.alert h4{margin:0 0 4px;font-size:13px}
+.alert p{margin:4px 0;font-size:12px;color:#c9d0dc}
+.alert .meta{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);margin-top:6px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field span{font-size:11px;color:var(--muted)}
+.field input{font:inherit;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;gap:10px}
+.sw:last-child{border-bottom:0}
+.toggle{width:44px;height:26px;border-radius:999px;background:var(--line);position:relative;border:0;cursor:pointer;flex:none}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
+.toggle.on{background:var(--green)}
+.toggle.on::after{left:21px}
+.step{display:flex;align-items:center;gap:8px}
+.step b{min-width:44px;text-align:center;font-family:ui-monospace,Menlo,monospace}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:flex;background:var(--card);border-top:1px solid var(--line);padding:8px 0 max(8px,env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:11px;cursor:pointer;position:relative}
+nav button .i{font-size:18px}
+nav button.on{color:var(--orange)}
+nav button b{position:absolute;top:-2px;left:calc(50% + 8px);background:var(--red);color:#fff;border-radius:999px;font-size:9px;padding:0 4px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🔥</div>
+  <div>
+    <h1>SMART COAL CONTROL</h1>
+    <div class="sub">Avtomatik isitish boshqaruvi</div>
+  </div>
+  <div class="hd">
+    <span class="badge">Simulyatsiya (DEMO)</span>
+    <button class="bell" id="bellBtn" title="Xabarlar">🔔<b id="bellCnt">0</b></button>
+  </div>
+</header>
+<div class="info"><span id="leadTxt"></span><span>MUSTANG-1 · DEMO</span></div>
+<div class="status"><span class="ok">● Ishlamoqda</span><span class="muted">● Simulyatsiya tayyor (DEMO)</span></div>
+
+<!-- BOSHQARUV -->
+<section id="p-ctrl">
+  <div class="card">
+    <div class="row">
+      <div>
+        <div class="muted">🌡 JORIY HARORAT</div>
+        <div class="big" id="tNow">--°C</div>
+      </div>
+      <div style="text-align:right">
+        <div class="muted">MAQSADLI HARORAT</div>
+        <div class="big orange" id="tTgt">--°C</div>
+        <div class="muted" id="rangeTxt"></div>
+      </div>
+    </div>
+    <div class="ctrl" style="margin-top:10px">
+      <button class="round" id="tgtMinus">−</button>
+      <div style="flex:1"><div class="track"><i id="tBar"></i></div></div>
+      <button class="round" id="tgtPlus">+</button>
+    </div>
+    <div class="muted" style="margin-top:6px">Harorat dinamikasi (DEMO)</div>
+    <svg class="chart" id="tChart" viewBox="0 0 400 90" preserveAspectRatio="none"></svg>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <h3>Yonish boshqaruvi <span class="tag" id="combLvl">O'rta</span></h3>
+      <button class="btn" id="combAuto">AUTO</button>
+    </div>
+    <div class="row"><span class="big" style="font-size:26px" id="combPct">0%</span></div>
+    <div class="track"><i id="combBar"></i></div>
+    <div class="ctrl">
+      <button class="round" id="combMinus">−</button>
+      <span class="muted" id="combNote"></span>
+      <button class="round" id="combPlus">+</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <h3>Ventilyator <span class="pill" id="fanState">YONIQ</span></h3>
+      <button class="btn" id="fanAuto">AUTO</button>
+    </div>
+    <div class="row"><span class="big" style="font-size:26px;color:var(--blue)" id="fanPct">0%</span>
+      <button class="btn" id="fanPower">O'chirish</button></div>
+    <div class="track blue"><i id="fanBar"></i></div>
+    <div class="muted" id="fanNote"></div>
+  </div>
+
+  <div class="card">
+    <h3>Ish rejimlari</h3>
+    <div class="modes" id="modes"></div>
+  </div>
+</section>
+
+<!-- XABARLAR -->
+<section id="p-alerts" class="hide">
+  <div class="row" style="padding:0 14px 10px">
+    <div><h3 style="margin:0">Bildirishnomalar markazi</h3><div class="muted">DEMO / SIMULYATSIYA</div></div>
+    <button class="btn" id="readAll">✓ Hammasini o'qildi</button>
+  </div>
+  <div class="filter" id="alertFilter"></div>
+  <div class="card">
+    <h3>Xavfsizlik ssenariylarini sinash (DEMO)</h3>
+    <div class="seg" style="display:flex;flex-wrap:wrap;gap:6px">
+      <button class="btn" data-sc="Harorat / qizish">Harorat / Qizish</button>
+      <button class="btn" data-sc="CO xavfi">CO xavfi</button>
+      <button class="btn" data-sc="Datchik">Datchik</button>
+      <button class="btn" data-sc="Ventilyator">Ventilyator</button>
+      <button class="btn" data-sc="Elektr">Elektr</button>
+      <button class="btn" data-sc="Kontroller">Kontroller</button>
+      <button class="btn" data-sc="Aloqa uzilishi">Aloqa uzilishi</button>
+    </div>
+    <button class="btn pri" id="reset" style="width:100%;margin-top:10px">Tizimni me'yorga qaytarish</button>
+  </div>
+  <div id="alertList"></div>
+</section>
+
+<!-- STATISTIKA -->
+<section id="p-stats" class="hide">
+  <div class="card">
+    <h3>Statistika va tarix</h3>
+    <div class="grid">
+      <div class="kpi"><small>O'rtacha harorat</small><b id="kAvg">--</b></div>
+      <div class="kpi"><small>Eng yuqori</small><b id="kMax">--</b></div>
+      <div class="kpi"><small>Yonish (o'rtacha)</small><b id="kComb">--</b></div>
+      <div class="kpi"><small>Ventilyator</small><b id="kFan">--</b></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Harorat dinamikasi</h3>
+    <svg class="chart" id="sChart" viewBox="0 0 400 110" preserveAspectRatio="none" style="height:110px"></svg>
+  </div>
+  <div class="card">
+    <h3>Yonish va ventilyator (oxirgi 12 nuqta)</h3>
+    <div class="bars" id="sBars"></div>
+    <div class="muted" style="margin-top:6px"><span class="orange">■</span> Yonish &nbsp; <span style="color:var(--blue)">■</span> Ventilyator</div>
+  </div>
+  <div class="card">
+    <h3>Ish rejimi tarixi</h3>
+    <div id="modeLog"></div>
+  </div>
+</section>
+
+<!-- SOZLAMALAR -->
+<section id="p-settings" class="hide">
+  <div class="card">
+    <h3>Qurilma sozlamalari</h3>
+    <div class="field"><span>Qurilma nomi</span><input id="sDev"></div>
+    <div class="field"><span>Loyiha rahbari</span><input id="sLead"></div>
+    <div class="sw"><span>Minimal chegara</span>
+      <div class="step"><button class="round" id="minM">−</button><b id="minV">35</b><button class="round" id="minP">+</button></div></div>
+    <div class="sw"><span>Maksimal xavfsiz chegara</span>
+      <div class="step"><button class="round" id="maxM">−</button><b id="maxV">85</b><button class="round" id="maxP">+</button></div></div>
+  </div>
+  <div class="card">
+    <h3>Rejim sozlamalari</h3>
+    <div class="sw"><span>Yoshlashda AUTO-rejim asosiy bo'lsin</span><button class="toggle" data-k="autoComb"></button></div>
+    <div class="sw"><span>Ventilyatorda AUTO-rejim asosiy bo'lsin</span><button class="toggle" data-k="autoFan"></button></div>
+  </div>
+  <div class="card">
+    <h3>Bildirishnoma tizimlari</h3>
+    <div class="sw"><span>Ovozli ogohlantirish</span><button class="toggle" data-k="sound"></button></div>
+    <div class="sw"><span>Ovozni sinash</span><button class="btn" id="testSound">Sinash</button></div>
+  </div>
+  <div class="card">
+    <button class="btn" id="saveSet" style="width:100%">Saqlash</button>
+    <div class="muted" style="margin-top:8px">Sozlamalar shu telefonda saqlanadi.</div>
+  </div>
+</section>
+
+<nav>
+  <button data-p="ctrl" class="on"><span class="i">🏠</span>Boshqaruv</button>
+  <button data-p="alerts"><span class="i">🔔</span>Xabarlar<b id="navCnt">0</b></button>
+  <button data-p="stats"><span class="i">📊</span>Statistika</button>
+  <button data-p="settings"><span class="i">⚙️</span>Sozlamalar</button>
+</nav>
+
+<script>
+const $ = s => document.querySelector(s);
+const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+const now = () => new Date().toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'});
+const MODES = [
+  {k:'NORMAL', t:68, d:'Muvozanatli'},
+  {k:'TEJAMKOR', t:55, d:'Tejamkor'},
+  {k:'KUCHLI ISITISH', t:80, d:'Tez isitish'},
+  {k:'KUTISH', t:40, d:'Kutish rejimi'}
+];
+
+const DEF = { temp:64, target:68, comb:42, combAuto:true, fan:47, fanAuto:true, fanOn:true, mode:'NORMAL',
+  settings:{dev:'MUSTANG-1', lead:'', min:35, max:85, autoComb:true, autoFan:true, sound:true} };
+let S = JSON.parse(JSON.stringify(DEF));
+let hist = [], modeLog = [{t:now(), m:'NORMAL'}], alerts = [{id:1, lvl:'warn', title:'Simulyatsiya rejimi faol (DEMO)', tag:'Normal (Demo)', time:now(), text:'Haqiqiy sensorlar ulanmagan. Ko\'rsatkichlar DEMO simulyatsiya algoritmi asosida hisoblanmoqda.', why:'Dasturiy prototip bosqichi — fizik qozon va sensorlar hali ulanmagan.', act:'Xavfsizlik va CO himoyasi haqiqiy qurilmada alohida tekshirilishi talab etiladi.', read:false}];
+if (S.settings.lead === 'ILXAMOV ZAHIRIDDIN') S.settings.lead = '';
+let alertSeq = 2, filter = 'all', wasOver = false, wasUnder = false;
+
+try { const saved = JSON.parse(localStorage.getItem('scc') || 'null'); if (saved) { S = saved.S; alerts = saved.alerts; modeLog = saved.modeLog; alertSeq = saved.alertSeq; } } catch(e) {}
+function save(){ try { localStorage.setItem('scc', JSON.stringify({S, alerts, modeLog, alertSeq})); } catch(e) {} }
+
+function addAlert(lvl, title, text, why, act){
+  alerts.unshift({id:alertSeq++, lvl, title, tag:'', time:now(), text, why, act, read:false});
+  if (alerts.length > 50) alerts.length = 50;
+}
+
+// Simulyatsiya: har soniyada
+function tick(){
+  if (S.combAuto) S.comb = clamp(Math.round((S.target - S.temp)*5 + 40), 0, 100);
+  if (S.fanAuto) S.fan = S.fanOn ? clamp(Math.round(20 + S.comb*0.6), 0, 100) : 0;
+  if (!S.fanOn) S.fan = 0;
+  const heat = S.comb/100*1.6;
+  const cool = (S.temp-22)*0.03 + S.fan/100*0.35;
+  S.temp = Math.round((S.temp + (heat - cool)*0.4 + (Math.random()-0.5)*0.2)*10)/10;
+
+  hist.push(S.temp); if (hist.length > 120) hist.shift();
+
+  const over = S.temp > S.settings.max, under = S.temp < S.settings.min;
+  if (over && !wasOver) addAlert('danger', 'Harorat maksimal chegaradan oshdi', `Joriy harorat ${S.temp}°C.`, 'Maksimal xavfsiz chegara oshgan.', 'Yonishni kamaytiring yoki ventilyatorni tekshiring.');
+  if (under && !wasUnder) addAlert('warn', 'Harorat minimal chegaradan past', `Joriy harorat ${S.temp}°C.`, 'Minimal chegaradan past.', 'Yonish darajasini tekshiring.');
+  wasOver = over; wasUnder = under;
+
+  save();
+  renderCtrl(); renderNavBadge();
+  if (!$('#p-alerts').classList.contains('hide')) renderAlerts();
+  if (!$('#p-stats').classList.contains('hide')) renderStats();
+}
+
+function lineSvg(svg, data, min, max){
+  const W=400, H=+svg.getAttribute('viewBox').split(' ')[3];
+  if (data.length < 2) { svg.innerHTML=''; return; }
+  const pts = data.map((v,i)=>`${(i/(data.length-1))*W},${H - ((v-min)/(max-min))*(H-8) - 4}`).join(' ');
+  svg.innerHTML = `<polyline points="${pts}" fill="none" stroke="#ff7a1a" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`;
+}
+
+function renderCtrl(){
+  const set = S.settings;
+  $('#leadTxt').textContent = set.lead ? 'Loyiha rahbari: ' + set.lead : '';
+  $('#tNow').textContent = S.temp.toFixed(0) + '°C';
+  $('#tTgt').textContent = S.target + '°C';
+  $('#rangeTxt').textContent = `Xavfsiz chegara: ${set.min}–${set.max}°C`;
+  $('#tBar').style.width = clamp((S.temp - set.min)/(set.max-set.min)*100, 0, 100) + '%';
+  lineSvg($('#tChart'), hist, set.min, set.max);
+
+  const lvl = S.comb < 30 ? 'Past' : S.comb < 70 ? "O'rta" : 'Yuqori';
+  $('#combLvl').textContent = lvl;
+  $('#combPct').textContent = S.comb + '%';
+  $('#combBar').style.width = S.comb + '%';
+  $('#combAuto').classList.toggle('on', S.combAuto);
+  $('#combNote').textContent = S.combAuto ? `AUTO (DEMO · ${S.mode}): ${S.target}°C harorat me'yorida ushlanmoqda` : 'QO\'LDA rejim';
+
+  $('#fanPct').textContent = S.fan + '%';
+  $('#fanBar').style.width = S.fan + '%';
+  $('#fanState').textContent = S.fanOn ? 'YONIQ' : "O'CHIQ";
+  $('#fanState').classList.toggle('off', !S.fanOn);
+  $('#fanPower').textContent = S.fanOn ? "O'chirish" : 'Yoqish';
+  $('#fanAuto').classList.toggle('on', S.fanAuto);
+  $('#fanNote').textContent = S.fanAuto ? 'AUTO algoritm (DEMO): yonish darajasi asosida boshqarilmoqda' : 'QO\'LDA rejim';
+
+  $('#modes').innerHTML = MODES.map(m => `<button class="mode ${S.mode===m.k?'on':''}" data-mode="${m.k}">
+      <b>${m.k}</b><small>${m.t}°C · ${m.d}</small></button>`).join('');
+  $('#bellCnt').textContent = unread(); $('#bellCnt').classList.toggle('hide', unread()===0);
+}
+
+function unread(){ return alerts.filter(a=>!a.read).length; }
+function renderNavBadge(){ const n = unread(); $('#navCnt').textContent = n; $('#navCnt').classList.toggle('hide', n===0); }
+
+function renderAlerts(){
+  const f = { all: alerts, unread: alerts.filter(a=>!a.read), danger: alerts.filter(a=>a.lvl==='danger') }[filter];
+  $('#alertFilter').innerHTML = [['all',`Barchasi (${alerts.length})`],['unread',`O'qilmagan (${unread()})`],['danger','Xavfli']]
+    .map(([k,l])=>`<button class="${filter===k?'on':''}" data-f="${k}">${l}</button>`).join('');
+  $('#alertList').innerHTML = f.map(a => `<div class="alert ${a.lvl==='danger'?'danger':a.lvl==='warn'?'warn':''}">
+      <h4>${a.lvl==='danger'?'⛔':'⚠️'} ${a.title} ${a.read?'':'<span class="tag">Yangi</span>'}</h4>
+      ${a.tag?`<span class="pill off">${a.tag}</span>`:''}
+      <p>${a.text}</p>
+      ${a.why?`<p><span class="muted">Sabab:</span> ${a.why}</p>`:''}
+      ${a.act?`<p class="orange"><span class="muted">Amal:</span> ${a.act}</p>`:''}
+      <div class="meta"><span>${a.time}</span>${a.read?'<span class="ok">✓ O\'qildi</span>':`<button class="btn" data-read="${a.id}">✓ O'qildi</button>`}</div>
+    </div>`).join('') || '<div class="muted" style="padding:0 14px">Xabar yo\'q.</div>';
+  renderNavBadge();
+  $('#bellCnt').textContent = unread(); $('#bellCnt').classList.toggle('hide', unread()===0);
+}
+
+function renderStats(){
+  const avg = hist.length ? hist.reduce((a,b)=>a+b,0)/hist.length : S.temp;
+  const max = hist.length ? Math.max(...hist) : S.temp;
+  $('#kAvg').textContent = avg.toFixed(1) + '°C';
+  $('#kMax').textContent = max.toFixed(1) + '°C';
+  $('#kComb').textContent = S.comb + '%';
+  $('#kFan').textContent = S.fan + '%';
+  lineSvg($('#sChart'), hist, S.settings.min, S.settings.max);
+  const last = hist.slice(-12);
+  $('#sBars').innerHTML = last.map((t,i)=>`<div><div style="display:flex;gap:2px;align-items:flex-end;height:100%;width:100%;justify-content:center">
+      <b style="height:${clamp(((t-S.settings.min)/(S.settings.max-S.settings.min))*100,4,100)}%"></b>
+      <b class="blue" style="height:${clamp(S.fan*(i+1)/last.length,4,100)}%"></b></div>${String(i+1)}</div>`).join('') || '<div class="muted">Ma\'lumot yig\'ilmoqda…</div>';
+  $('#modeLog').innerHTML = modeLog.slice().reverse().map(m => `<div class="sw"><span>${m.m}</span><span class="muted">${m.t}</span></div>`).join('');
+}
+
+function setMode(k){
+  const m = MODES.find(x=>x.k===k); if (!m) return;
+  S.mode = k; S.target = m.t;
+  modeLog.push({t:now(), m:k}); if (modeLog.length>60) modeLog.shift();
+  save(); renderCtrl();
+}
+
+function syncSettings(){
+  $('#sDev').value = S.settings.dev; $('#sLead').value = S.settings.lead;
+  $('#minV').textContent = S.settings.min; $('#maxV').textContent = S.settings.max;
+  document.querySelectorAll('.toggle').forEach(t => t.classList.toggle('on', !!S.settings[t.dataset.k]));
+}
+
+// Hodisalar
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x===b));
+  ['ctrl','alerts','stats','settings'].forEach(p => $('#p-'+p).classList.toggle('hide', p !== b.dataset.p));
+  if (b.dataset.p==='alerts') renderAlerts();
+  if (b.dataset.p==='stats') renderStats();
+  if (b.dataset.p==='settings') syncSettings();
+});
+$('#bellBtn').onclick = () => document.querySelector('nav button[data-p="alerts"]').click();
+
+$('#modes').onclick = e => { const k = e.target.closest('[data-mode]')?.dataset.mode; if (k) setMode(k); };
+$('#tgtMinus').onclick = () => { S.target = clamp(S.target-1, S.settings.min, S.settings.max); save(); renderCtrl(); };
+$('#tgtPlus').onclick  = () => { S.target = clamp(S.target+1, S.settings.min, S.settings.max); save(); renderCtrl(); };
+$('#combAuto').onclick = () => { S.combAuto = !S.combAuto; save(); renderCtrl(); };
+$('#combMinus').onclick = () => { S.combAuto=false; S.comb = clamp(S.comb-5,0,100); save(); renderCtrl(); };
+$('#combPlus').onclick  = () => { S.combAuto=false; S.comb = clamp(S.comb+5,0,100); save(); renderCtrl(); };
+$('#fanAuto').onclick = () => { S.fanAuto = !S.fanAuto; save(); renderCtrl(); };
+$('#fanPower').onclick = () => { S.fanOn = !S.fanOn; save(); renderCtrl(); };
+
+$('#alertFilter').onclick = e => { const f = e.target.dataset.f; if (f) { filter = f; renderAlerts(); } };
+$('#alertList').onclick = e => {
+  const id = e.target.dataset.read; if (!id) return;
+  const a = alerts.find(x => x.id == id); if (a) a.read = true; save(); renderAlerts();
+};
+$('#readAll').onclick = () => { alerts.forEach(a => a.read = true); save(); renderAlerts(); };
+document.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => {
+  const n = b.dataset.sc;
+  addAlert('danger', 'Xavfsizlik ssenariysi: ' + n, 'Bu DEMO sinov xabari.', 'Simulyatsiya sinovi.', 'Haqiqiy qurilmada tekshiring.');
+  save(); renderAlerts(); renderCtrl();
+});
+$('#reset').onclick = () => { S.temp = 64; S.target = 68; S.comb = 42; S.fan = 47; S.mode='NORMAL'; hist = []; save(); renderCtrl(); };
+
+// Sozlamalar
+const bump = (k, d) => { S.settings[k] = clamp(S.settings[k]+d, k==='min'?20:S.settings.min+5, k==='max'?100:S.settings.max-5); syncSettings(); };
+$('#minM').onclick = () => bump('min',-1); $('#minP').onclick = () => bump('min',1);
+$('#maxM').onclick = () => bump('max',-1); $('#maxP').onclick = () => bump('max',1);
+document.querySelectorAll('.toggle').forEach(t => t.onclick = () => { S.settings[t.dataset.k] = !S.settings[t.dataset.k]; syncSettings(); });
+$('#testSound').onclick = () => { try { const c = new AudioContext(), o = c.createOscillator(); o.connect(c.destination); o.frequency.value = 880; o.start(); o.stop(c.currentTime+0.4); } catch(e) {} };
+$('#saveSet').onclick = () => {
+  S.settings.dev = $('#sDev').value.trim() || 'MUSTANG-1';
+  S.settings.lead = $('#sLead').value.trim() || S.settings.lead;
+  S.target = clamp(S.target, S.settings.min, S.settings.max);
+  save(); renderCtrl(); alert('Saqlandi');
+};
+
+syncSettings(); renderCtrl(); renderNavBadge();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
